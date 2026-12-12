@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lisbon in 3 Days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend's living trip planner, practical and warm.
+   IDEA: a tram route card: each day is a loop from the hostel, stops reflow as you add or skip.
+   PICTURE: per-day route map drawn from real coordinates beside a timeline with big hanging times and photos.
+   COLOUR and TYPE: azulejo cobalt, white, tram yellow accent; rain mode turns the day slate-blue. Young Serif + Inter.
+   LAYOUT: cobalt hero with trip settings, sticky day links, each day = list + sticky map, then markets, rain, tips. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#0f1b33,#eef2fa);--soft:light-dark(#4a5875,#a9b6cf);
+--blue:#1d4fa3;--blue2:light-dark(#e9effa,#16223a);--yel:#f6c21c;--line:light-dark(#dbe3f1,#24324d);--card:light-dark(#fff,#111d31);
+--acc:light-dark(#1d4fa3,#8fb3ff);--warn:light-dark(#b42318,#ff8a80);--rain:light-dark(#eef2f6,#121c2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+img{display:block;max-width:100%}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.p{background:var(--yel);color:#1a1a1a;border-color:var(--yel)}
+.btn.s{min-height:36px;padding:5px 11px;font-size:13.5px}
+/* hero */
+.hero{background:var(--blue);color:#fff;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.13) 1.2px,transparent 0);background-size:22px 22px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,56px)}
+.hero h1 span{display:block;font-size:.46em;margin-top:10px;color:#cfe0ff}
+.hero p{max-width:56ch;color:#e3ecff;font-size:16.5px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.facts b{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-weight:500;font-size:14px;white-space:nowrap}
+.facts b.y{background:var(--yel);color:#1a1a1a;border-color:var(--yel)}
+.setbox{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.setbox label{font-weight:600;font-size:14px}
+.setbox input{min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:#fff;color:#0f1b33;padding:6px 10px;font-size:16px}
+#sync{font-size:13.5px;color:#cfe0ff}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(80px,10vw,140px);gap:8px}
+.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:6px;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.mosaic img:nth-child(1){grid-row:span 2}.mosaic img:nth-child(5){grid-column:span 2}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto;align-items:center}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+.scroll a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.scroll .btn{flex:none;margin-left:auto}
+@media(max-width:900px){nav{position:static}}
+/* day */
+.day.rainy{background:var(--rain)}
+.dayhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}
+.dayhead h2{font-size:clamp(28px,3.8vw,42px)}
+.tag-day{background:var(--yel);color:#1a1a1a;font-weight:700;border-radius:4px;padding:3px 9px;font-size:14px;white-space:nowrap}
+.daysub{color:var(--soft);max-width:72ch;margin:4px 0 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.toggle button{border:0;background:transparent;min-height:40px;padding:6px 14px;font-weight:600;font-size:14px}
+.toggle button[aria-pressed=true]{background:var(--blue);color:#fff}
+.meta{font-size:14px;color:var(--soft)}
+.alerts{display:grid;gap:6px;margin-bottom:12px}
+.alert{border-left:4px solid var(--warn);background:var(--card);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14.5px}
+.alert.i{border-color:var(--yel)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.mapbox{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:12.5px;color:var(--soft);display:flex;gap:14px;flex-wrap:wrap;padding:6px 4px 0}
+@media(max-width:980px){.dgrid{grid-template-columns:1fr}.mapbox{position:static;order:-1}.fig{min-height:280px}}
+ol.stops{list-style:none;margin:0;padding:0}
+.leg{margin:0 0 0 37px;padding:6px 0 6px 22px;border-left:2px dashed var(--line);font-size:13.5px;color:var(--soft)}
+.leg b{color:var(--ink);font-weight:600}
+.leg .spare{display:inline-block;margin-left:6px;background:var(--blue2);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.stop{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 14px}
+.time{font-family:"Young Serif",serif;font-size:21px;color:var(--acc);white-space:nowrap;padding-top:6px;text-align:right}
+.time small{display:block;font:500 12px Inter,sans-serif;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}
+.card.np{grid-template-columns:1fr}
+.card.mini .body{padding:10px 14px}
+.card.custom{border:2px solid var(--yel)}
+.card.off{opacity:.5}
+.card.late{border-color:var(--warn)}
+.ph{position:relative;min-height:190px;background:var(--blue2)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.num{position:absolute;left:8px;top:8px;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;padding:0 6px}
+.body{padding:14px 16px 14px}
+.body h3{font-size:20px;margin-bottom:4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.body h3 .n2{font:700 13px Inter,sans-serif;background:var(--blue);color:#fff;border-radius:999px;padding:2px 8px}
+.body p{margin:0 0 6px;font-size:15px}
+.tip{font-size:14px;color:var(--soft);border-left:3px solid var(--yel);padding-left:10px;margin-top:8px}
+.note{font-size:14px;background:var(--blue2);border-radius:8px;padding:6px 10px;margin-top:8px}
+.warnt{color:var(--warn);font-weight:600;font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--blue2);white-space:nowrap}
+.chip.u{background:var(--yel);color:#1a1a1a}
+.gm{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;border-radius:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;margin-top:10px;white-space:nowrap}
+.gm:hover{filter:brightness(1.1)}
+.mk .gm,.ylist .gm{margin-top:8px;font-size:13px;min-height:34px;padding:4px 10px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ctl button{min-height:36px;min-width:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13.5px;font-weight:600}
+@media(max-width:760px){.card{grid-template-columns:1fr}.ph{min-height:0;aspect-ratio:16/9}}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr}.stop{grid-template-columns:1fr}.time{text-align:left;padding:0 0 4px}.leg{margin-left:10px}}
+/* actions row */
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts .gm,.acts .vbtn{margin:0}
+.more{display:none;min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:13.5px}
+.nowb{display:inline-block;background:var(--yel);color:#1a1a1a;border-radius:999px;font:700 12px Inter,sans-serif;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.card.now{outline:3px solid var(--yel);outline-offset:2px}
+.mapd>summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer;padding:0 4px}
+.bbar,.fab{display:none}
+.ov,.nph,.mtime{display:none}
+.exi{display:none}
+@media(max-width:760px){
+  html{scroll-padding-bottom:110px;scroll-padding-top:12px}
+  .stop{grid-template-columns:1fr}
+  .stop>.time{display:none}
+  .card{border:0;border-radius:18px;box-shadow:0 8px 24px rgba(15,27,51,.12);background:var(--card)}
+  .card.custom{box-shadow:0 0 0 2px var(--yel),0 8px 24px rgba(15,27,51,.12)}
+  .card.visited{box-shadow:0 0 0 2px #2e7d4f,0 8px 24px rgba(15,27,51,.12)}
+  .card.late{box-shadow:0 0 0 2px var(--warn),0 8px 24px rgba(15,27,51,.12)}
+  .card.now{outline:0;box-shadow:0 0 0 3px var(--yel),0 10px 28px rgba(15,27,51,.2)}
+  .ph{aspect-ratio:16/11!important;min-height:0;border-radius:18px 18px 0 0;overflow:hidden}
+  .ph .num{display:none}
+  .ov{display:block;position:absolute;left:0;right:0;bottom:0;padding:48px 14px 12px;background:linear-gradient(180deg,transparent,rgba(5,12,28,.88));color:#fff}
+  .ov b{display:block;font:400 22px/1.12 "Young Serif",Georgia,serif;text-wrap:balance;margin-top:6px}
+  .otime{display:inline-block;background:var(--yel);color:#1a1a1a;font:700 13px Inter,sans-serif;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .otime.offt{background:rgba(255,255,255,.85)}
+  .ov .vtag,.ov .nowb{margin-left:6px}
+  .nph{display:block;position:relative;aspect-ratio:auto!important;min-height:118px;background:#1d4fa3 radial-gradient(circle at 1px 1px,rgba(255,255,255,.16) 1.3px,transparent 0) 0 0/18px 18px}
+  .nph .ov{background:linear-gradient(180deg,transparent,rgba(5,12,28,.35));padding-top:26px}
+  .card:not(.mini) .body h3{display:none}
+  .card.mini{border-radius:14px;box-shadow:none;border:1px dashed var(--line);background:var(--blue2)}
+  .card.mini .body h3{font-size:17px}
+  .mtime{display:inline-block;font:700 13px Inter,sans-serif;background:var(--blue);color:#fff;border-radius:999px;padding:2px 9px;margin-right:4px}
+  .stops>li{margin-bottom:4px}
+  .leg{border-left:0;margin:10px 0 10px 12px;padding:6px 12px;display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center;background:var(--blue2);border-radius:999px}
+  .leg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
+  .leg .spare{margin-left:0;background:var(--card)}
+  #exlist li{grid-template-columns:32px minmax(0,1fr);border:0;border-radius:16px;box-shadow:0 6px 18px rgba(15,27,51,.1);overflow:hidden;padding:0 12px 12px}
+  #exlist li:not(:has(.exi)){padding-top:12px}
+  #exlist .exi{max-width:none;display:block;grid-column:1/-1;width:calc(100% + 24px);margin:0 -12px 10px;aspect-ratio:16/8;object-fit:cover}
+  #exlist b{font:400 19px/1.15 "Young Serif",Georgia,serif;margin:2px 0 4px}
+  .ylist:not(.ex) li{border-radius:14px}
+  body{font-size:15.5px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .band{padding:22px 14px}
+  .hero h1{font-size:34px}.hero h1 span{font-size:15px}
+  .hero p,.mosaic,.facts b:nth-child(n+3){display:none}
+  .facts{margin:10px 0}
+  .setbox{padding:10px}
+  nav{display:none}
+  .bbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;top:auto;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .bbar button{min-height:48px;border:0;background:transparent;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--soft)}
+  .bbar button[aria-current=true]{background:var(--blue);color:#fff}
+  .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:16;width:56px;height:56px;border-radius:50%;border:0;background:var(--yel);color:#1a1a1a;font-size:30px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  body:not(.roam) .day:not(.act){display:none}
+  .dayhead h2{font-size:26px}
+  .daysub{font-size:14.5px;margin-bottom:10px}
+  .toolbar .toggle{width:100%}.toolbar .toggle button{flex:1}
+  .ph{aspect-ratio:16/8}
+  .body{padding:12px 14px}
+  .body h3{font-size:19px}
+  .card:not(.open) .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card:not(.open) .tip,.card:not(.open) .chips,.card:not(.open) .ctl{display:none}
+  .more{display:inline-block}
+  .acts{flex-wrap:nowrap}.acts .gm,.acts .vbtn{flex:1 1 0;min-width:0;justify-content:center;min-height:44px;padding:4px 8px}.acts .more{flex:none;min-height:44px}.gm .gl{display:none!important}
+  .time{font-size:19px}.time small{display:inline;margin-left:6px}
+  .leg{margin-left:8px;padding:4px 0 4px 14px;font-size:13px}
+  .mapbox{padding:6px}
+  .fig{min-height:240px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .ex .tick{width:28px;height:28px}
+  .ylist li{padding:12px}
+  #explore .toolbar{gap:8px}
+  #cats{overflow-x:auto;flex-wrap:nowrap!important;width:100%}#cats button{flex:none}
+}
+/* add form */
+#confirm{display:none;position:fixed;inset:0;z-index:25;background:rgba(8,14,28,.55);padding:16px}
+#confirm.on{display:grid;place-items:center}
+.vbtn{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid #2e7d4f;background:transparent;color:inherit;font-weight:600;font-size:13.5px;margin-top:10px;margin-left:6px}
+.vbtn.on{background:#2e7d4f;color:#fff}
+.card.visited{box-shadow:inset 4px 0 0 #2e7d4f}
+.vtag{display:inline-block;background:#2e7d4f;color:#fff;border-radius:999px;font:700 12px Inter,sans-serif;padding:2px 8px;margin-left:6px;vertical-align:middle}
+#adder{display:none;position:fixed;inset:0;z-index:20;background:rgba(8,14,28,.55);padding:16px;overflow:auto}
+#adder.on{display:grid;place-items:center}
+.sheet{background:var(--bg);border-radius:16px;max-width:560px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.sheet h2{font-size:28px;margin-bottom:6px}
+.field{display:grid;gap:4px;margin:12px 0}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
+.field small{color:var(--soft);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;background:#0f1b33;color:#fff;border-radius:12px;padding:12px 16px;width:max-content;max-width:min(560px,92vw);display:none;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14.5px}
+#toast.on{display:flex}
+#toast button{flex:none;background:var(--yel);color:#1a1a1a;border:0;border-radius:999px;padding:6px 12px;font-weight:700;min-height:36px}
+/* sections */
+.alt{background:var(--blue2)}
+h2.sec{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
+.mk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:16px}
+.mk div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.mk div.hit{border:2px solid var(--yel)}
+.mk b{display:block}.mk span{display:block;color:var(--soft);font-size:14px}.mk em{font-style:normal;font-weight:700;font-size:13px;color:var(--acc)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px;margin-top:16px}
+.tips p{margin:0}.tips b{color:var(--acc)}
+details{margin-top:14px;font-size:13.5px;color:var(--soft)}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{font-size:13.5px;color:var(--soft)}
+body.roam #days,body.roam #photo,body.roam #markets,body.roam #rain,body.roam nav .scroll>a{display:none}
+.ex li{grid-template-columns:28px minmax(0,1fr)}
+.ex .tick{width:24px;height:24px;margin-top:2px;accent-color:#2e7d4f}
+.ex li.done{opacity:.55}
+.ex .dist{font-weight:700;color:var(--acc);font-size:13px}
+.ylist{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:8px}
+.ylist li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.ylist .dot{width:14px;height:14px;border-radius:50%;margin-top:4px;background:var(--line)}
+.ylist .ok .dot,.ylist li.ok .dot{background:#2e7d4f}.ylist li.alt .dot{background:var(--yel)}.ylist li.no .dot{background:var(--warn)}
+.ylist b{display:block}.ylist span{display:block;font-size:13.5px;color:var(--soft)}
+.ylist button{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--yel);color:#1a1a1a;font-weight:700;font-size:13px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s,opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap hgrid">
+  <div>
+    <h1>Lisbon in 3 days<span>A route‑planned, rain‑proof plan you can edit as you go</span></h1>
+    <p>Every day is a loop from your hostel on Rua do Regedor, ordered by distance so you never double back. Day 3 is a free roam morning. Add places you find and the plan slots them in where they fit best. If it rains, flip a day to its indoor plan.</p>
+    <div class="facts"><b class="y">Day 1 · land 15:00</b><b>Day 3 · fly 15:00</b><b>Sunset ≈ 17:15</b><b>Base: Inn Possible, Baixa</b></div>
+    <div class="setbox">
+      <label for="arr">Arrival date</label><input type="date" id="arr">
+      <span id="sync">Saved on this device</span>
+    </div>
+  </div>
+  <div class="mosaic" aria-hidden="true">
+    <img src="img/tram28.jpg" alt=""><img src="img/santaluzia.jpg" alt=""><img src="img/cristorei.jpg" alt=""><img src="img/pink.jpg" alt=""><img src="img/comercio.jpg" alt=""><img src="img/lerdevagar.jpg" alt=""><img src="img/ladra.jpg" alt="">
+  </div>
+</div></header>
+
+<nav><div class="scroll">
+  <a href="#day-1">Day 1</a><a href="#day-2">Day 2</a><a href="#day-3">Day 3 · roam</a><a href="#photo">Photo spots</a><a href="#markets">Flea markets</a><a href="#rain">Rain plan</a><a href="#tips">Tips</a><a href="#mylist">Your list</a>
+  <div class="toggle" role="group" aria-label="View" style="flex:none;margin-left:auto"><button id="vPlan" aria-pressed="true">Plan</button><button id="vList" aria-pressed="false">Free roam</button></div>
+  <button class="btn p s" id="openAdd" style="margin-left:0">+ Add a place</button>
+</div></nav>
+
+<main id="days"></main>
+<section class="band" id="explore" hidden><div class="wrap">
+  <h2 class="sec">Free roam: everything, nearest first</h2>
+  <p class="meta">No schedule. Pick where you are and what you feel like, then tap to go. Tick places off as you see them; ticks are saved and show in the plan too. <b id="vcount"></b></p>
+  <div class="toolbar" style="margin-top:12px">
+    <label class="meta" for="near" style="font-weight:600;color:var(--ink)">I’m near</label>
+    <select id="near" class="btn s" style="min-height:44px"></select>
+    <label class="meta"><input type="checkbox" id="hideDone"> Hide places I’ve been</label>
+  </div>
+  <div class="toggle" role="group" aria-label="Filter" id="cats" style="flex-wrap:wrap;border-radius:12px;margin-bottom:14px"></div>
+  <ol class="ylist ex" id="exlist"></ol>
+</div></section>
+
+<section class="band" id="photo"><div class="wrap">
+  <h2 class="sec">Photogenic neighbourhoods and alleys</h2>
+  <p class="meta">Already in your plan: Calçada da Glória, Santo Amaro, Rua da Bica, Calçada do Duque, Vila Berta, the Alfama lanes and the Mouraria lanes. Add any of the others and the plan puts them where they fit best.</p>
+  <div class="mk" id="pw"></div>
+</div></section>
+<section class="band alt" id="markets"><div class="wrap">
+  <h2 class="sec">Flea and vintage markets</h2>
+  <p class="meta" id="mkintro">Set your arrival date above to see which markets fall on your days.</p>
+  <div class="mk" id="mk"></div>
+</div></section>
+
+<section class="band" id="rain"><div class="wrap">
+  <h2 class="sec">How the rain plan works</h2>
+  <div class="tips">
+    <p><b>One tap per day.</b> Each day has a Dry / Rain switch. Rain swaps the outdoor stops for indoor ones along the same route, so the walking stays short.</p>
+    <p><b>Day 1 rain.</b> Skip the sunset terrace. Instead: Bertrand bookshop and A Brasileira, the gilded São Roque church, an early dinner at Cervejaria Trindade, then the Rossio stalls and Rua Augusta lights under an umbrella.</p>
+    <p><b>Day 2 rain.</b> Belém is mostly indoors anyway: Pastéis de Belém, Jerónimos, then MAC/CCB modern art next door and inside MAAT. LX Factory is largely under cover. Cristo Rei is dropped, because there’s no view in rain and wind, and dinner moves earlier.</p>
+    <p><b>Day 3 rain.</b> Tram 28 is a dry ride. Then São Vicente de Fora’s tiled cloisters, the National Pantheon, the Sé, the Fado Museum and São Domingos. The National Tile Museum is closed for renovation, so it isn’t in the plan.</p>
+    <p><b>Showers, not all-day rain?</b> Lisbon rain often comes in bursts. Keep the dry plan and duck into the nearest indoor stop. Every day has some within about 10 minutes.</p>
+    <p><b>Cobbles.</b> Lisbon’s limestone pavements get very slippery when wet. Wear shoes with grip.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="tips"><div class="wrap">
+  <h2 class="sec">Good to know</h2>
+  <div class="tips">
+    <p><b>Transport.</b> Get a Navegante card (€0.50) at the airport metro and load it with credit. A single ride is €1.90. On Day 2, the 24h Carris/Metro/Transtejo pass (€10.35) also covers the Cacilhas ferry.</p>
+    <p><b>Budget.</b> Roughly €200–330 per person for the three days, not counting flights, the hostel or shopping.</p>
+    <p><b>Adding places.</b> Pick an area, or paste coordinates from Google Maps: press and hold a spot, then copy the numbers like 38.7139, -9.1394. The plan picks the day and position that add the least walking and warns you if a timed stop (sunset, airport) gets squeezed.</p>
+    <p><b>Sharing.</b> Share this page with your travel partner and give them edit access. Your changes then appear on both phones. If syncing isn’t available, changes are saved on the device you made them on.</p>
+    <p><b>Safety.</b> Watch for pickpockets on Tram 28, in Rossio and on Pink Street. At night, walk back on the main Baixa streets rather than through the quiet Mouraria lanes.</p>
+    <p><b>Hours change.</b> Check opening times the day before, especially on Mondays and on 24, 25 and 31 December.</p>
+  </div>
+  <div class="toolbar" style="margin-top:18px"><button class="btn s" id="reset">Reset to the original plan</button></div>
+  <details><summary>Photo credits (Wikimedia Commons)</summary><p id="credits"></p></details>
+</div></section>
+
+<section class="band" id="mylist"><div class="wrap">
+  <h2 class="sec">Your list, checked against the plan</h2>
+  <p class="meta">Every place you sent, where it sits in the plan right now, and one-tap adds for the rest. This updates live as you change days, rain or Sintra mode.</p>
+  <div class="toolbar" style="margin-top:10px"><span class="meta" id="lsum"></span></div>
+  <ol class="ylist" id="ylist"></ol>
+</div></section>
+<footer class="band"><div class="wrap">Times are estimates at a relaxed pace, using walking distance with a 30% allowance for Lisbon’s winding streets.</div></footer>
+
+<div id="adder" role="dialog" aria-modal="true" aria-labelledby="addh"><form class="sheet" id="addf">
+  <h2 id="addh">Add a place</h2>
+  <p class="meta">The plan puts it where it adds the least walking. You can move it afterwards.</p>
+  <div class="field"><label for="fn">Name</label><input id="fn" required maxlength="80" placeholder="e.g. Fábrica Sant’Anna tile shop"></div>
+  <div class="row2">
+    <div class="field"><label for="fz">Area</label><select id="fz"></select></div>
+    <div class="field"><label for="fd">Time there</label><select id="fd"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
+  </div>
+  <div class="field"><label for="fc">Exact coordinates (optional)</label><input id="fc" inputmode="decimal" placeholder="38.7139, -9.1394"><small>From Google Maps: press and hold the spot, then copy the numbers. These beat the area guess.</small></div>
+  <div class="row2">
+    <div class="field"><label for="fi">Type</label><select id="fi"><option value="out">Outdoor</option><option value="in">Indoor</option></select></div>
+    <div class="field"><label for="fy">Which day</label><select id="fy"><option value="0">Best fit</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3 (roam)</option></select></div>
+  </div>
+  <div class="field"><label for="fo">Note (optional)</label><input id="fo" maxlength="140" placeholder="Why it caught your eye"></div>
+  <div class="toolbar"><button class="btn p" type="submit">Add to plan</button><button class="btn" type="button" id="cancelAdd">Cancel</button></div>
+</form></div>
+<nav class="bbar" aria-label="Quick navigation">
+  <button data-tab="1">Day 1</button><button data-tab="2">Day 2</button><button data-tab="3">Day 3</button><button data-tab="roam">Roam</button><button data-tab="list">My list</button>
+</nav>
+<button class="fab" id="fabAdd" aria-label="Add a place">+</button>
+<div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cfh" aria-describedby="cfp"><div class="sheet" style="max-width:420px">
+  <h2 id="cfh" style="font-size:24px">Unmark as visited?</h2><p id="cfp" class="meta"></p>
+  <div class="toolbar"><button class="btn p" id="cfYes" type="button">Yes, unmark</button><button class="btn" id="cfNo" type="button">Keep it marked</button></div>
+</div></div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const H={lat:38.7123,lng:-9.1365};
+const P=(id,o)=>Object.assign({id,dur:20,out:true,tags:[]},o);
+const S0={
+air:P("air",{n:"Land at Lisbon Airport",lat:38.7742,lng:-9.1342,dur:0,kind:"air",go:{m:"Taxi or Uber",min:25,to:"h1"},d:"Grab a Navegante card at the metro if you’ll use transport later. A taxi to the hostel takes about 20 minutes.",tags:[]}),
+h1:P("h1",{n:"Check in at Inn Possible",...H,dur:20,kind:"base",out:false,go:{m:"Walk up via Costa do Castelo (steep, about 12 min), or a tuk-tuk",min:12,to:"castelo"},d:"Check-in starts at 15:00. Drop your bags and head uphill to the castle: it’s a steep 12-minute walk, or a short taxi or tuk-tuk ride."}),
+bica:P("bica",{n:"Rua da Bica, the funicular street",img:"bica",lat:38.7095,lng:-9.1465,dur:15,d:"The steep lane where the yellow funicular runs, with laundry lines and a slice of river at the bottom. The late-afternoon sun lights up the yellow car and the walls.",tip:"Stand at the top (Rua do Loreto end) and shoot downhill. The funicular has had service interruptions since 2025, but the street itself is the photo.",tags:["Street photo","Alleys","Hidden gem"]}),
+stacat:P("stacat",{n:"Miradouro de Santa Catarina",img:"santacatarina",lat:38.7096,lng:-9.1475,dur:60,by:"16:50",d:"A hilltop terrace facing west over the Tagus and the red 25 de Abril bridge, with a kiosk for a drink while the sky turns orange.",tip:"Sunset is about 17:15. The best colour comes around 10 minutes after.",tags:["Viewpoint","Sunset"]}),
+bertrand:P("bertrand",{n:"Livraria Bertrand, A Brasileira and Manteigaria",img:"bertrand",lat:38.7107,lng:-9.1421,dur:30,out:false,d:"Opened in 1732, it’s listed as the world’s oldest bookshop still operating. Café A Brasileira and its Pessoa statue are two doors down, and Manteigaria makes some of the best custard tarts in town around the corner on Rua do Loreto.",tip:"Rua Garrett and Rua do Carmo have the best Christmas lights. Walk them downhill.",tags:["Library","Café","Shopping"]}),
+rossio:P("rossio",{n:"Rossio Christmas market",img:"rossio",lat:38.7139,lng:-9.1394,dur:20,d:"Wooden chalets with crafts, hot wine and roasted chestnuts on the wave-patterned square.",tags:["Christmas market","Food"]}),
+ginjinha:P("ginjinha",{n:"A Ginjinha",img:"ginjinha",lat:38.7145,lng:-9.1385,dur:10,out:false,d:"A tiny counter pouring ginja, the sour-cherry liqueur, since 1840. Ask for it “com elas” (with the cherries).",tags:["Food","Hidden gem"]}),
+augusta:P("augusta",{n:"Arco da Rua Augusta rooftop and Rua Augusta",img:"augusta",lat:38.7085,lng:-9.1370,dur:30,by:"18:25",byWhy:"last entry",d:"Take the lift and spiral stair to the top of the triumphal arch for a 360° view over Praça do Comércio, the river, the castle and the lit-up Rua Augusta. Tickets are about €5. Then walk up Rua Augusta under the Christmas lights.",tip:"Open daily until 19:00, with last entry about 30 minutes before. Blue hour, just after sunset, is the best time.",tags:["Viewpoint","Shopping","Christmas"]}),
+comercio:P("comercio",{n:"Praça do Comércio Christmas tree",img:"comercio",lat:38.7076,lng:-9.1365,dur:15,d:"The big riverside square, usually home to the giant lit tree. Walk out to the Cais das Colunas steps for the river at night.",tags:["Christmas market","Attraction"]}),
+taberna:P("taberna",{n:"Dinner: Taberna da Baixa",lat:38.7120,lng:-9.1368,dur:75,out:false,go:{m:"Metro from Rossio, 3 stops",min:15,to:"wonder"},d:"A cosy petiscos tavern two minutes from the hostel. Share plates of octopus, cheese and chouriço, with a glass of house red.",tags:["Food"]}),
+wonder:P("wonder",{n:"Wonderland Lisboa winter fair",img:"wonderland",lat:38.7285,lng:-9.1530,dur:60,d:"Lisbon’s biggest Christmas fair, with stalls, an ice rink and a Ferris wheel looking down the Avenida lights. Entry is free; the wheel was €6 last season.",tip:"Metro back from Marquês to Rossio or Baixa-Chiado, then a 7-minute walk to the hostel. Wonderland is usually open late, but check the evening’s closing time.",tags:["Christmas market","Viewpoint"]}),
+castelo:P("castelo",{n:"São Jorge Castle at sunset",lat:38.7133,lng:-9.1318,dur:95,by:"16:15",byWhy:"sunset",d:"The Moorish hilltop fortress: walk the ramparts and towers, with all of Lisbon and the river below. Winter hours are 9:00–18:00, with the walls and towers closing at 17:30. Adult tickets are €17; buy them online to skip the queue.",tip:"Be on the western ramparts by about 17:00 for the sunset over Baixa and the bridge. Closed on 24, 25 and 31 December (31 Dec: closes at 13:00).",tags:["Attraction","Viewpoint","Sunset"]}),
+alentejo:P("alentejo",{n:"Dinner: Casa do Alentejo",lat:38.7155,lng:-9.1405,dur:60,out:false,d:"Behind a plain door on Rua das Portas de Santo Antão is a 17th-century palace with a Moorish courtyard and tiled dining rooms. Order Alentejo pork and migas. Even just walking in is worth it.",tags:["Food","Hidden gem","Art"]}),
+avenida:P("avenida",{n:"Avenida da Liberdade lights",lat:38.7205,lng:-9.1460,dur:15,go:{m:"Keep walking up, or take the metro from Avenida to Marquês",min:12,to:"wonder"},d:"Lisbon’s grand tree-lined boulevard, strung with Christmas lights in December. Walk up it towards Parque Eduardo VII.",tags:["Christmas","Street photo"]}),
+gloria:P("gloria",{n:"São Pedro de Alcântara and Calçada da Glória",lat:38.7152,lng:-9.1440,dur:20,d:"A garden viewpoint looking across to the floodlit castle. Beside it, the steep Calçada da Glória runs down along the old funicular track, lined with big murals.",tip:"The Glória funicular hasn’t run since the September 2025 accident, so walk it. Tasca do Chico is 3 minutes away.",tags:["Viewpoint","Street photo"]}),
+santoamaro:P("santoamaro",{n:"Miradouro de Santo Amaro and its street",lat:38.7062,lng:-9.1828,dur:15,go:{m:"Tram 15E or taxi to Cais do Sodré",min:18,to:"pink"},d:"A little chapel terrace just uphill from LX Factory, almost under the 25 de Abril bridge. It’s the best close-up of the bridge, reached by the steep, photogenic Calçada de Santo Amaro.",tags:["Viewpoint","Street photo","Hidden gem"]}),
+pontofinal:P("pontofinal",{n:"Dinner: Ponto Final",lat:38.6850,lng:-9.1576,dur:90,nb:"19:00",days:[0,1,3,4,5,6],out:false,go:{m:"Walk Cais do Ginjal to Cacilhas (take a taxi if it’s dark and empty), then the ferry",min:40,to:"gloria"},d:"The famous riverside restaurant at the end of Cais do Ginjal, with tables at the water’s edge facing the lit-up city. It serves traditional seafood and rice dishes.",tip:"Book ahead. It’s closed on Tuesdays and serves lunch 12:30–16:00 and dinner from 19:00. Use the spare time before dinner to walk the abandoned Ginjal warehouses at blue hour.",tags:["Food","Hidden gem"]}),
+h2s:P("h2s",{n:"Leave the hostel",lat:38.7128,lng:-9.1352,dur:0,kind:"base",out:false,go:{m:"Walk to Rossio station (7 min), train to Sintra (about 40 min), then bus 434 or a tuk-tuk up",min:70,to:"pena"},d:"Take an early train from Rossio station. Go for the 08:00–08:15 departures."}),
+pena:P("pena",{n:"Pena Palace",lat:38.7876,lng:-9.3906,dur:120,nb:"09:30",d:"The candy-coloured hilltop palace and its huge forest park. Timed entry to the palace is strict: the slot is for the palace door, and it’s about a 30-minute walk up from the park gate.",tip:"Book the first slot online at parquesdesintra.pt. It’s open daily except 25 Dec and 1 Jan.",tags:["Attraction","Viewpoint"]}),
+sintravila:P("sintravila",{n:"Sintra centre and lunch",lat:38.7976,lng:-9.3907,dur:70,go:{m:"Bus 1253 to Cabo da Roca (about 40 min, roughly hourly)",min:45,to:"cabo"},d:"Walk down through the park to the old village: the National Palace’s twin chimneys, lanes of shops, and travesseiros (almond-cream pastries) at Piriquita.",tags:["Food","Alleys"]}),
+cabo:P("cabo",{n:"Cabo da Roca",lat:38.7804,lng:-9.4989,dur:40,go:{m:"Bus 1624 along the coast to Cascais (about 30 min, hourly)",min:35,to:"cascais"},d:"The westernmost point of mainland Europe: wild cliffs, a red lighthouse and the Atlantic crashing far below.",tip:"Buses are about hourly: check the Carris Metropolitana times before you leave Sintra. A taxi to Cascais costs about €22–27.",tags:["Viewpoint"]}),
+cascais:P("cascais",{n:"Cascais and Boca do Inferno at sunset",lat:38.6970,lng:-9.4215,dur:135,go:{m:"Train Cascais to Cais do Sodré (about 35–40 min, every 20 min)",min:45,to:"timeouts"},d:"A seaside town of cobbled lanes, beaches and the old fort. Walk 20 minutes along the coast to Boca do Inferno, a sea cave where the waves explode, for sunset.",tags:["Viewpoint","Sunset","Street photo"]}),
+duque:P("duque",{n:"Calçada do Duque steps",lat:38.7134,lng:-9.1418,dur:10,d:"A stepped lane between Chiado and Rossio, lined with little restaurants. Shoot down the steps towards the floodlit castle.",tip:"An easy photo on your way down to Rossio. Wide angle, from the top step.",tags:["Alleys","Street photo","Hidden gem"]}),
+vberta:P("vberta",{n:"Vila Berta",lat:38.7175,lng:-9.1303,dur:15,d:"A hidden 1900s workers’ street in Graça with wrought-iron balconies, plants and tiled façades. Quiet, local and very photogenic in morning light.",tip:"Walk in from Rua do Sol à Graça and keep your voice down: people live here.",tags:["Alleys","Street photo","Hidden gem"]}),
+saoroque:P("saoroque",{n:"Igreja de São Roque",lat:38.7136,lng:-9.1433,dur:30,out:false,d:"Plain outside and dazzling inside. One side chapel was built in Rome from lapis lazuli, agate and gold, then shipped to Lisbon. Free to enter.",tags:["Art","Hidden gem"]}),
+trindade:P("trindade",{n:"Early dinner: Cervejaria Trindade",lat:38.7123,lng:-9.1418,dur:75,out:false,d:"A beer hall in a former convent with 19th-century azulejo walls. Order prego, clams “à Bulhão Pato” and a Sagres.",tags:["Food"]}),
+h2:P("h2",{n:"Leave the hostel",...H,dur:0,kind:"base",out:false,go:{m:"Walk to Praça do Comércio, then tram 15E",min:35,to:"pasteis"},d:"Breakfast comes in Belém."}),
+pasteis:P("pasteis",{n:"Pastéis de Belém",img:"pasteis",lat:38.6975,lng:-9.2033,dur:30,out:false,d:"The original custard-tart bakery, making them to a secret recipe since 1837. Eat them warm with cinnamon. Expect €1.20–1.70 a tart.",tags:["Café","Food"]}),
+jeronimos:P("jeronimos",{n:"Jerónimos Monastery",img:"jeronimos",lat:38.6979,lng:-9.2068,dur:60,nb:"09:30",out:false,days:[0,2,3,4,5,6],d:"Manueline stone carving at its finest. The church, with Vasco da Gama’s tomb, is free; the cloister costs €18.",tip:"Be there for opening at 9:30. Closed on Mondays.",tags:["Attraction","Art"]}),
+maccb:P("maccb",{n:"MAC/CCB modern art",lat:38.6955,lng:-9.2085,dur:60,out:false,d:"The Museum of Contemporary Art at the Belém Cultural Centre, next door to Jerónimos: 20th-century and contemporary art, much of it from the former Berardo collection.",tip:"A good rain swap for the riverside walk. Check the day’s hours.",tags:["Art"]}),
+padrao:P("padrao",{n:"Padrão dos Descobrimentos",img:"padrao",lat:38.6936,lng:-9.2057,dur:15,d:"A 52 m riverside monument to the age of discovery, with a giant marble compass-rose map in the pavement.",tags:["Attraction","Street photo"]}),
+torre:P("torre",{n:"Belém Tower",img:"torre",lat:38.6916,lng:-9.2160,dur:20,d:"The 16th-century fortress on the water. Photograph it from the riverside path; the inside may be closed for works.",tags:["Attraction","Street photo"]}),
+maat:P("maat",{n:"MAAT",img:"maat",lat:38.6957,lng:-9.1935,dur:20,out:false,d:"A white wave of a building. Walk up its roof for free river and bridge views, or go inside for the exhibitions if it’s wet.",tags:["Art","Viewpoint"]}),
+lx:P("lx",{n:"LX Factory",img:"lxfactory",lat:38.7036,lng:-9.1787,dur:50,d:"A 19th-century textile complex turned creative quarter: murals, design shops, vinyl and lunch spots under the bridge.",tip:"Have lunch here, then wander the side alleys for street art.",tags:["Shopping","Art","Street photo","Food"]}),
+ler:P("ler",{n:"Ler Devagar bookshop",img:"lerdevagar",lat:38.7034,lng:-9.1783,dur:30,out:false,d:"Floor-to-ceiling shelves in an old printing works, with a bicycle “flying” overhead. Climb to the top floor for the photo.",tags:["Library","Art"]}),
+village:P("village",{n:"Village Underground",img:"village",lat:38.7037,lng:-9.1765,dur:20,d:"A graffiti-covered café and co-working space built from shipping containers and old double-decker buses. Few tourists find it.",tags:["Hidden gem","Street photo","Café"]}),
+pink:P("pink",{n:"Pink Street, in daylight",img:"pink",lat:38.7069,lng:-9.1443,dur:20,d:"In the afternoon the old sailors’ street is quiet, so you get the pink road and the umbrellas overhead without crowds.",tip:"Stand at one end and shoot straight down the pink stripe.",tags:["Pink street","Street photo"]}),
+ferry:P("ferry",{n:"Ferry to Cacilhas",img:"ferry",lat:38.7058,lng:-9.1440,dur:15,go:{m:"Ferry 10 min, then bus 3001 or a taxi up the hill",min:25,to:"cristo"},d:"The orange ferry across the Tagus is a cheap river cruise with views of the whole city.",tags:["Viewpoint","Hidden gem"]}),
+cristo:P("cristo",{n:"Cristo Rei at sunset",img:"cristorei",lat:38.6785,lng:-9.1713,dur:90,by:"16:45",go:{m:"Bus or taxi down, then the ferry back",min:35,to:"timeout"},d:"A lift takes you up the pedestal to a platform high above the river, looking across the bridge to all of Lisbon. Tickets are €10.",tip:"Sunset is about 17:15, and winter closing is around 18:00. It’s windy up there, so bring a layer.",tags:["Big statue","Viewpoint","Sunset"]}),
+timeout:P("timeout",{n:"Time Out Market dinner",img:"timeout",lat:38.7068,lng:-9.1458,dur:75,out:false,opt:true,d:"A food hall beside the ferry terminal, with stalls from top Lisbon chefs: croquetes, a prego and a Manteigaria custard tart.",tip:"Backup dinner for Tuesdays, when Ponto Final is closed: tap Restore. Before fado, have one drink on Pink Street, around the corner.",tags:["Food"]}),
+fado:P("fado",{n:"Fado night",img:"fado",lat:38.7126,lng:-9.1446,dur:90,nb:"21:00",out:false,d:"For a raw, local feel, try Tasca do Chico in Bairro Alto: tiny, informal fado vadio, and expect a queue. For a seated dinner-and-show evening, book an Alfama fado house (about €50–85).",tip:"Stay silent while they sing. It’s about 12 minutes downhill to the hostel afterwards.",tags:["Music"]}),
+h3:P("h3",{n:"Leave the hostel",...H,dur:0,kind:"base",out:false,d:"Start of your roam morning. Martim Moniz is a 6-minute walk."}),
+tram28:P("tram28",{n:"Tram 28 from Martim Moniz",img:"tram28",lat:38.7160,lng:-9.1361,dur:20,out:false,go:{m:"Ride up to the Graça stop",min:3,to:"graca"},d:"The 1930s wooden tram rattles up into Graça. Board at the terminus for a window seat.",tip:"If the queue is long, tram 12 runs the same eastern loop.",tags:["Famous tram","Street photo"]}),
+tram28w:P("tram28w",{n:"Tram 28, a longer dry ride",img:"tram28",lat:38.7160,lng:-9.1361,dur:40,out:false,go:{m:"Get off at Voz do Operário",min:3,to:"saovicente"},d:"In rain, the tram is the best seat in town. Ride up through Graça and Alfama and watch the streets from the window.",tags:["Famous tram"]}),
+senhora:P("senhora",{n:"Miradouro da Senhora do Monte",img:"senhoramonte",lat:38.7194,lng:-9.1325,dur:20,d:"The highest viewpoint in the old city, with the castle, the river and all of Baixa below you.",tags:["Viewpoint","Hidden gem"]}),
+graca:P("graca",{n:"Graça viewpoint and kiosk breakfast",lat:38.7166,lng:-9.1312,dur:20,d:"A pine-shaded terrace with a kiosk café. Order a galão and a tosta with the castle view.",tags:["Café","Viewpoint"]}),
+ladra:P("ladra",{n:"Feira da Ladra flea market",img:"ladra",lat:38.7150,lng:-9.1250,dur:30,days:[2,6],d:"Lisbon’s “thieves’ market”, running since the 13th century: old tiles, records, cameras and postcards. The Mercado de Santa Clara hall in the middle has more stalls.",tip:"Tuesdays and Saturdays only, 9:00–18:00. Bring cash and haggle gently.",tags:["Flea market","Shopping"]}),
+saovicente:P("saovicente",{n:"São Vicente de Fora",lat:38.7144,lng:-9.1265,dur:40,out:false,d:"A monastery whose cloisters are lined with azulejos, including a whole series of La Fontaine’s fables in tile. There’s a rooftop terrace if the sky clears.",tags:["Art","Hidden gem"]}),
+panteao:P("panteao",{n:"National Pantheon",lat:38.7151,lng:-9.1244,dur:30,out:false,days:[0,2,3,4,5,6],d:"A huge white dome where Amália Rodrigues and other Portuguese greats are buried. Climb to the terrace if the rain lets up.",tip:"Usually open Tuesday to Sunday, 10:00–18:00.",tags:["Attraction"]}),
+portas:P("portas",{n:"Largo das Portas do Sol",img:"portasdosol",lat:38.7124,lng:-9.1302,dur:15,d:"A balcony over Alfama’s rooftops where trams squeeze past. Wait for one to come through for the classic photo.",tags:["Viewpoint","Famous tram","Street photo"]}),
+luzia:P("luzia",{n:"Miradouro de Santa Luzia",img:"santaluzia",lat:38.7118,lng:-9.1305,dur:10,d:"A pergola with blue-and-white tile panels and bougainvillea framing the domes and the river.",tags:["Viewpoint","Art"]}),
+fadom:P("fadom",{n:"Fado Museum",lat:38.7110,lng:-9.1278,dur:45,out:false,d:"A compact museum in lower Alfama with audio-guide song clips; adult entry is €5. It’s the best rainy-morning primer for the music.",tip:"Check the day’s hours before you go.",tags:["Music"]}),
+se:P("se",{n:"Alfama alleys to the Sé Cathedral",img:"se",lat:38.7098,lng:-9.1334,dur:25,d:"Get lost on purpose in Alfama’s stairways: Beco do Carneiro, Rua de São Miguel and Rua dos Remédios, with azulejo doorways, saints’ niches and laundry overhead. Come out at the 12th-century fortress cathedral and its rose window.",tags:["Alleys","Street photo","Attraction"]}),
+esc:P("esc",{n:"Mouraria lanes and the fado mural steps",img:"escadinhas",lat:38.7125,lng:-9.1350,dur:20,d:"Lisbon’s oldest quarter and the birthplace of fado: laundry lines, tiny squares like Largo da Severa, Rua do Capelão, and the Escadinhas de São Cristóvão staircase painted with portraits of local fado singers. It’s around the corner from the hostel.",tags:["Hidden gem","Art","Music"]}),
+sdom:P("sdom",{n:"Igreja de São Domingos",img:"saodomingos",lat:38.7148,lng:-9.1380,dur:10,out:false,d:"A church gutted by fire in 1959 and reopened unrestored: scorched pillars, cracked stone and a deep red ceiling.",tip:"It’s next door to A Ginjinha. If it’s already closed, look in on Day 3 instead: it’s 7 minutes from the hostel.",tags:["Hidden gem","Art"]}),
+leave:P("leave",{n:"Back at the hostel, then the airport",...H,dur:0,kind:"base",by:"12:15",out:false,d:"Collect your bags and take a taxi to the airport (about 20 minutes). Arriving around 13:00 leaves plenty of time for a 15:00 flight."})
+};
+S0.timeoutw={...S0.timeout,id:"timeoutw",opt:false,tip:"Indoors, warm and right by the ferry. Perfect for a wet evening."};
+S0.timeouts={...S0.timeout,id:"timeouts",opt:false,tip:"Right next to the station where the Cascais train arrives."};
+const DAYS={
+1:{title:"Arrival loop: castle sunset, the Arch and Christmas lights",sub:"Straight up to the castle for sunset, then down to the Arch rooftop at blue hour. Up Rua Augusta to Chiado, back to Rossio, dinner in a hidden palace, and up the Avenida lights to the winter fair.",ws:"Rain version: indoor stops along the same Chiado and Baixa loop. The sunset is skipped, dinner is earlier, and the Christmas lights are a short walk under an umbrella.",start:"15:00",d:["air","h1","castelo","comercio","augusta","bertrand","duque","rossio","ginjinha","alentejo","avenida","wonder"],w:["air","h1","bertrand","saoroque","trindade","rossio","ginjinha","augusta"]},
+2:{title:"West along the river: Belém, LX Factory and Cristo Rei",sub:"One straight line west to east: Belém in the morning, LX Factory and the bridge viewpoint at lunch, Pink Street and Bica while they’re empty, then across the river for sunset at the big statue and dinner on the water at Ponto Final.",ws:"Rain version: Belém’s indoor sights, then modern art at MAC/CCB and MAAT and the mostly covered LX Factory, followed by an early dinner and fado. Cristo Rei is dropped, since there’s no view in the rain.",start:"08:00",d:["h2","pasteis","jeronimos","padrao","torre","maat","lx","ler","village","santoamaro","pink","bica","ferry","cristo","pontofinal","timeout","gloria","fado"],w:["h2","pasteis","jeronimos","maccb","maat","lx","ler","village","timeoutw","fado"],s:["h2s","pena","sintravila","cabo","cascais","timeouts","gloria","fado"],ts:"Sintra day trip: Pena, Cabo da Roca and Cascais",ss:"Swap the Lisbon day for the classic loop: Pena Palace in the morning, Sintra village for lunch, the cliffs at Cabo da Roca, then sunset in Cascais and the train back for dinner and fado. You’d lose Belém, LX Factory and Cristo Rei.",modes:[["d","Lisbon"],["w","Rain"],["s","Sintra trip"]]},
+3:{title:"Roam morning: Graça, Alfama and Mouraria",roam:true,sub:"Half a day with no fixed plan. Take Tram 28 up, then drift downhill back to the hostel. The list is a sensible loop, not a schedule: skip, swap and add places as you go. The plan warns you if it no longer fits before the airport.",ws:"Rain version: a dry ride on Tram 28, then the tiled cloisters, the Pantheon dome, the Sé and the Fado Museum, all close together and indoors.",start:"08:15",d:["h3","tram28","graca","senhora","vberta","ladra","panteao","portas","luzia","se","esc","sdom","leave"],w:["h3","tram28w","saovicente","panteao","fadom","se","sdom","leave"]}
+};
+const ZONES=[["baixa","Baixa / Rossio",38.7118,-9.1385],["chiado","Chiado / Bairro Alto",38.7118,-9.1440],["alfama","Alfama / Sé",38.7112,-9.1300],["graca","Graça / Mouraria",38.7160,-9.1330],["cais","Cais do Sodré / Santos",38.7070,-9.1490],["principe","Príncipe Real / Avenida",38.7175,-9.1480],["alcantara","Alcântara / LX Factory",38.7035,-9.1780],["belem","Belém",38.6965,-9.2060],["almada","Almada / Cacilhas",38.6860,-9.1520]];
+const CREDITS={santacatarina:"Jorge Franganillo, CC BY 2.0",bica:"Casperbakker, CC BY-SA 4.0",bertrand:"Hugo Ferreira, CC BY-SA 4.0",augusta:"Bernard Gagnon, CC BY 4.0",comercio:"GualdimG, CC BY-SA 4.0",rossio:"Public domain",saodomingos:"Vitor Oliveira, CC BY-SA 2.0",wonderland:"Carolina1906, CC BY-SA 4.0",pasteis:"Yusuke Kawasaki, CC BY 2.0",torre:"Rodrigo Argenton, CC BY-SA 4.0",jeronimos:"Norbert Nagel, CC BY-SA 4.0",padrao:"CC BY-SA 4.0",maat:"Jakub Hałun, CC BY 4.0",lxfactory:"Andrzej Otrębski, CC BY-SA 4.0",lerdevagar:"Maxence, CC BY 2.0",village:"Keith Dixon, CC BY 2.0",ferry:"Pedro Simões, CC BY 2.0",cristorei:"Diego Delso, CC BY-SA 3.0",timeout:"FlyingCrimsonPig, CC BY 2.0",pink:"Sonse, CC BY 2.0",fado:"Pedro Ribeiro Simões, CC BY 2.0",tram28:"Yvesdebxl, CC BY-SA 4.0",senhoramonte:"Stavros Argyropoulos, CC BY-SA 4.0",ladra:"JnpoJuwan, CC0",santaluzia:"Ingo Mehling, CC BY-SA 4.0",escadinhas:"Carlos Fonseca, CC BY-SA 4.0",se:"Diego Delso, CC BY-SA 3.0",ginjinha:"Tomislav Medak, CC BY-SA 2.0",portasdosol:"Palickap, CC BY-SA 4.0"};
+const PW=[
+{k:"balto",n:"Bairro Alto lanes",z:"Chiado / Bairro Alto",lat:38.7130,lng:-9.1445,dur:30,best:"Late afternoon, before the bars open",d:"A grid of narrow lanes covered in graffiti and tiles, with shutters, wires and lamps. It’s empty and photogenic by day and packed at night."},
+{k:"principe",n:"Príncipe Real",z:"Príncipe Real",lat:38.7165,lng:-9.1490,dur:45,best:"Afternoon",d:"Pastel-coloured mansions, a giant cedar in the garden, and Embaixada, a concept-store palace. The Saturday market is here too."},
+{k:"madragoa",n:"Madragoa and Santos",z:"Cais do Sodré / Santos",lat:38.7085,lng:-9.1570,dur:40,best:"Afternoon",d:"A quiet old fishermen’s quarter of tiled houses, tiny lanes and neighbours chatting from windows. Few tourists, lots of real-life street scenes."},
+{k:"saobento",n:"Rua de São Bento",z:"Príncipe Real / São Bento",lat:38.7140,lng:-9.1535,dur:30,best:"Afternoon",d:"Antique shops, old shopfronts and Tram 28 passing below the parliament’s grand steps."},
+{k:"vieira",n:"Rua Vieira Portuense, Belém",z:"Belém",lat:38.6973,lng:-9.2008,dur:15,best:"Morning",d:"A row of low, colourful 17th-century houses facing the Belém gardens. It’s a 2-minute detour from Pastéis de Belém."},
+{k:"campoourique",n:"Campo de Ourique and the end of Tram 28",z:"Campo de Ourique",lat:38.7180,lng:-9.1660,dur:45,best:"Late morning",d:"A local neighbourhood with a great food market, where the yellow trams turn around by the Prazeres cemetery’s cypress avenues."},
+{k:"remedios",n:"Rua dos Remédios and Beco das Cruzes",z:"Alfama",lat:38.7120,lng:-9.1272,dur:20,best:"Morning",d:"Lower Alfama’s most atmospheric lanes, with azulejo doorways, saints’ shrines and stairs disappearing round corners."},
+{k:"ginjal",n:"Cais do Ginjal, Almada",z:"Almada / Cacilhas",lat:38.6855,lng:-9.1565,dur:30,best:"Before sunset",d:"A crumbling riverside walkway of abandoned warehouses with the whole Lisbon skyline across the water. It’s on your Cristo Rei side of the river."}
+];
+const EXTRA={
+fronteira:{n:"Palácio Fronteira",lat:38.7406,lng:-9.1817,dur:90,out:false,d:"A 17th-century palace with some of Portugal’s finest azulejo gardens. Visits are by guided tour, mostly in the mornings, so book ahead. It’s a 15-minute taxi from the centre, in Benfica.",tags:["Art","Hidden gem"]},
+gazela:{n:"Cachorrinho at Gazela",lat:38.7400,lng:-9.1450,dur:30,out:false,d:"The cachorrinho is Porto’s crisp, cheesy little hot dog, cut into bites and eaten with a beer. Gazela’s Lisbon branch is at Av. Elias Garcia 161, near Campo Pequeno.",tags:["Food"]},
+thecoffee:{n:"The Coffee",lat:38.7123,lng:-9.1360,dur:20,out:false,d:"A specialty coffee bar about two minutes from your hostel. Handy for a first coffee any morning.",tags:["Café"]},
+kristof:{n:"Hello, Kristof",lat:38.7106,lng:-9.1517,dur:40,out:false,d:"A Scandinavian-style café with independent magazines on Rua do Poço dos Negros, between São Bento and Santos. Daytime only.",tags:["Café"]}
+};
+const LIST=[
+["Christmas market, Rossio","rossio"],["Lisbon Cathedral (Sé)","se"],["São Jorge Castle","castelo"],["Avenida da Liberdade","avenida"],["Parque Eduardo VII winter festival","wonder"],
+["Ler Devagar","ler"],["Livraria Bertrand","bertrand"],["Rua Augusta","augusta"],["Arco da Rua Augusta viewpoint","augusta"],["Miradouro de Santo Amaro (the bridge)","santoamaro"],["Calçada de Santo Amaro","santoamaro"],
+["Casa do Alentejo","alentejo"],["Panteão Nacional","panteao"],["Palácio Fronteira","x:fronteira"],["Tram 28","tram28"],["Miradouro de Santa Luzia","luzia"],
+["Feira da Ladra","ladra"],["LX Market (Sundays)","lx"],["Feira dos Alfarrabistas","bertrand","Sets up near Bertrand on your Day 1 route. You listed Tuesdays too, but most sources say Saturdays only, so double-check. By evening it may have packed up."],
+["Pastéis de nata","pasteis","Pastéis de Belém on Day 2, Manteigaria by Bertrand on Day 1"],["Cachorrinho (Portuguese hot dog)","x:gazela"],
+["Time Out Market","timeout"],["The Coffee","x:thecoffee"],["Manteigaria","bertrand"],["Hello, Kristof","x:kristof"],["Restaurante Ponto Final","pontofinal"],
+["Neighbourhood café","?"],["Cosmo","?"],["Pomme eatery","?"],
+["MAAT","maat"],["LX Factory","lx"],["Embaixada","pw:principe"],["Miradouro da Graça","graca"],["Miradouro de São Pedro de Alcântara","gloria"],["Calçada da Glória and the funicular","gloria"],
+["Ponte 25 de Abril","santoamaro","Best seen up close from Santo Amaro, and from Cristo Rei and LX Factory"],["Sintra centre","sintravila"],["Pena Palace","pena"],["Cabo da Roca","cabo"],["Cascais","cascais"],
+["Praça do Comércio","comercio"],["Belém Tower","torre"],["Monument to the Discoveries","padrao"],["Jerónimos Monastery","jeronimos"],["Alfama","se"],["Miradouro das Portas do Sol","portas"],
+["Mercado de Santa Clara","ladra"],["Baixa","augusta"]
+];
+const GQ={air:"Lisbon Airport",h1:"Inn Possible Lisbon Hostel",h2:"Inn Possible Lisbon Hostel",h2s:"Estação do Rossio",h3:"Inn Possible Lisbon Hostel",leave:"Inn Possible Lisbon Hostel",
+castelo:"Castelo de São Jorge",comercio:"Praça do Comércio",augusta:"Arco da Rua Augusta",bertrand:"Livraria Bertrand Chiado",duque:"Calçada do Duque",rossio:"Rossio Square",ginjinha:"A Ginjinha Espinheira",alentejo:"Casa do Alentejo",avenida:"Avenida da Liberdade",wonder:"Wonderland Lisboa Parque Eduardo VII",
+taberna:"Taberna da Baixa",saoroque:"Igreja de São Roque",trindade:"Cervejaria Trindade",stacat:"Miradouro de Santa Catarina",bica:"Ascensor da Bica",
+pasteis:"Pastéis de Belém",jeronimos:"Mosteiro dos Jerónimos",maccb:"MAC/CCB Centro Cultural de Belém",padrao:"Padrão dos Descobrimentos",torre:"Torre de Belém",maat:"MAAT Lisboa",lx:"LX Factory",ler:"Ler Devagar LX Factory",village:"Village Underground Lisboa",santoamaro:"Miradouro de Santo Amaro, Alcântara",pink:"Rua Nova do Carvalho",ferry:"Terminal Fluvial do Cais do Sodré",cristo:"Santuário de Cristo Rei Almada",pontofinal:"Ponto Final, Rua do Ginjal 72, Almada",timeout:"Time Out Market Lisboa",timeoutw:"Time Out Market Lisboa",timeouts:"Time Out Market Lisboa",gloria:"Miradouro de São Pedro de Alcântara",fado:"Tasca do Chico Bairro Alto",
+tram28:"Praça Martim Moniz",tram28w:"Praça Martim Moniz",senhora:"Miradouro da Senhora do Monte",graca:"Miradouro da Graça",vberta:"Vila Berta, Lisboa",ladra:"Feira da Ladra",saovicente:"Mosteiro de São Vicente de Fora",panteao:"Panteão Nacional",portas:"Miradouro das Portas do Sol",luzia:"Miradouro de Santa Luzia",fadom:"Museu do Fado",se:"Sé de Lisboa",esc:"Escadinhas de São Cristóvão",sdom:"Igreja de São Domingos Lisboa",
+pena:"Palácio Nacional da Pena",sintravila:"Palácio Nacional de Sintra",cabo:"Cabo da Roca",cascais:"Boca do Inferno Cascais"};
+function gmURL(s){
+  let dest;
+  if(GQ[s.id])dest=GQ[s.id];
+  else if(s.exact)dest=s.lat.toFixed(6)+","+s.lng.toFixed(6);
+  else dest=String(s.n).replace(/^(Dinner|Early dinner):\s*/,"")+", Lisbon";
+  const far=s.lat&&hav(H,s)>4;
+  return"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest)+"&travelmode="+(far?"transit":"walking");
+}
+const gmA=(s,label)=>`<a class="gm" href="${esc(gmURL(s))}" target="_blank" rel="noopener">${label||`<span class="gl">Open in </span>Google Maps`} ↗</a>`;
+const DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MARKETS=[
+{n:"Feira da Ladra",w:"Tuesdays and Saturdays, 9:00–18:00",where:"Campo de Santa Clara, Alfama. It’s on your Day 3 roam route.",dows:[2,6]},
+{n:"Mercado de Santa Clara",w:"Same days as Feira da Ladra",where:"The market hall in the middle of the flea market: antiques, crafts and vintage.",dows:[2,6]},
+{n:"LX Market",w:"Sundays",where:"Inside LX Factory, on your Day 2 route: handmade and vintage stalls, with a farmers’ market alongside.",dows:[0]},
+{n:"Feira de Alfarrabistas",q:"Rua Anchieta",w:"Saturdays",where:"Chiado. Secondhand and antique books on the street, a few steps from Bertrand on your Day 1 route.",dows:[6]},
+{n:"Príncipe Real fairs",q:"Jardim do Príncipe Real",w:"Weekly street fair; check the date",where:"Jardim do Príncipe Real, about 10 minutes uphill from Chiado: vintage objects and crafts.",dows:[6]},
+{n:"Feira do Relógio",q:"Feira do Relógio",w:"Sundays",where:"Olivais (metro to Bela Vista). Lisbon’s biggest local street market. It’s off your route, so only worth it on a free Sunday morning.",dows:[0]},
+{n:"Anjos70 Art & Flea Market",q:"Anjos70",w:"First weekend of the month",where:"Anjos: vintage clothes, art and independent design. Go during the day.",first:true}
+];
+/* ---------- state ---------- */
+const KEY="lisbon3-plan-v2";/* v3 state migrates seq */
+const blank=()=>({view:"plan",near:"hostel",cat:"all",hideDone:false,done:{},v:3,arr:"",rain:{1:0,2:0,3:0},seq:{},skip:{},custom:{}});
+let S=blank(),prevS=null,lastSent="";
+const clone=o=>JSON.parse(JSON.stringify(o));
+const merge=o=>{o=o||{};if(o.v!==3)o=Object.assign({},o,{v:3,seq:{}});return Object.assign(blank(),o)};
+try{const j=localStorage.getItem(KEY);if(j)S=merge(JSON.parse(j))}catch(e){}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=id=>S0[id]||S.custom[id];
+const mode=n=>{const m=["d","w","s"][S.rain[n]||0];return DAYS[n][m]?m:"d"};
+const isOff=id=>{const s=get(id);return S.skip[id]!==undefined?!!S.skip[id]:!!(s&&s.opt)};
+const seqOf=(n,m)=>(S.seq[n+m]||DAYS[n][m]).filter(id=>get(id));
+const toM=t=>{const[a,b]=t.split(":").map(Number);return a*60+b};
+const fmt=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const hav=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function leg(a,b){
+  if(a.go&&a.go.to===b.id)return{t:a.go.m,min:a.go.min,walk:false};
+  const km=hav(a,b)*1.3;
+  if(km<0.08)return{t:"Right next door",min:2,walk:true,km};
+  const w=Math.max(2,Math.round(km/4.5*60));
+  if(w<=25)return{t:"Walk "+w+" min · "+(km<1?Math.round(km*100)*10+" m":km.toFixed(1)+" km"),min:w,walk:true,km};
+  const tx=Math.round(km/18*60)+6;
+  return{t:"Taxi, tram or metro, about "+tx+" min ("+km.toFixed(1)+" km)",min:tx,walk:false};
+}
+function dayDate(n){if(!S.arr)return null;const d=new Date(S.arr+"T12:00:00");if(isNaN(d))return null;d.setDate(d.getDate()+n-1);return d}
+function closedReason(s,n){const d=dayDate(n);if(!d||!s.days)return"";return s.days.includes(d.getDay())?"":"Not open on "+DOW[d.getDay()]+"s"}
+function noteFor(s,n){
+  const d=dayDate(n);if(!d)return"";const w=d.getDay(),md=d.getMonth()*100+d.getDate();
+  if(s.id==="lx"&&w===0)return"It’s Sunday, so the LX Market is on (handmade, vintage and farmers’ stalls). Allow an extra 30–45 minutes.";
+  if(s.id==="bertrand"&&w===6)return"It’s Saturday: the Feira de Alfarrabistas secondhand book fair sets up in Chiado. You may catch the end of it.";
+  if(s.id==="rossio"&&md>1121)return"Rossio’s market usually closes around 21 December, so it may be gone. The lights are still up.";
+  if(s.id==="cristo"&&(md===1124||md===1125))return"Christmas hours: Cristo Rei usually closes early on 24 December and opens late on 25 December. Check before you go.";
+  if(s.id==="ladra"&&(w===2||w===6))return"It’s "+DOW[w]+", so the market is on. Go before noon for the best finds.";
+  return"";
+}
+/* ---------- schedule ---------- */
+function schedule(n,m){
+  const ids=seqOf(n,m);let t=toM(DAYS[n].start),prev=null,num=0,walkKm=0;const rows=[];
+  for(const id of ids){
+    const s=get(id),cr=closedReason(s,n),off=isOff(id)||!!cr;
+    if(off){rows.push({s,off:true,cr});continue}
+    let lg=null,spare=0;
+    if(prev){lg=leg(prev,s);t+=lg.min;if(lg.walk)walkKm+=lg.km}
+    if(s.nb&&t<toM(s.nb)){spare=toM(s.nb)-t;t=toM(s.nb)}
+    const late=s.by&&t>toM(s.by)?t-toM(s.by):0;
+    const start=t;t+=s.dur;
+    rows.push({s,lg,spare,late,start,end:t,num:s.kind?0:++num});
+    prev=s;
+  }
+  return{rows,walkKm,end:t};
+}
+/* ---------- insertion by distance ---------- */
+function lateOf(rows){return rows.reduce((a,r)=>a+(r.late||0),0)}
+function bestPos(n,m,c){
+  const ids=seqOf(n,m),act=ids.filter(id=>!isOff(id)&&!closedReason(get(id),n));
+  const lastFixed=DAYS[n].roam?act.length-1:act.length;
+  const base=lateOf(schedule(n,m).rows),keepSeq=S.seq[n+m],had=!!S.custom[c.id];
+  if(!had)S.custom[c.id]=c;
+  let best={cost:1e9,score:1e9,after:null,addLate:0,dark:false};
+  for(let p=2;p<=lastFixed;p++){
+    const a=get(act[p-1]),b=act[p]?get(act[p]):null;
+    const cost=hav(a,c)+(b?hav(c,b)-hav(a,b):0);
+    const tmp=[...ids];tmp.splice(ids.indexOf(act[p-1])+1,0,c.id);S.seq[n+m]=tmp;
+    const sc=schedule(n,m),row=sc.rows.find(r=>r.s.id===c.id),addLate=Math.max(0,lateOf(sc.rows)-base);
+    const dark=!!(c.daylight&&row&&row.start>toM("17:00"));
+    const score=cost+(addLate?3+addLate/10:0)+(dark?4:0);
+    if(score<best.score)best={cost,score,after:act[p-1],addLate,dark};
+  }
+  if(keepSeq)S.seq[n+m]=keepSeq;else delete S.seq[n+m];
+  if(!had)delete S.custom[c.id];
+  return best;
+}
+function insertInto(n,m,c){
+  const b=bestPos(n,m,c),ids=[...seqOf(n,m)];
+  const i=b.after?ids.indexOf(b.after)+1:ids.length;ids.splice(i,0,c.id);S.seq[n+m]=ids;return b;
+}
+function lateness(n){return schedule(n,mode(n)).rows.reduce((a,r)=>a+(r.late||0),0)}
+function addPlace(c,day){
+  prevS=clone(S);S.custom[c.id]=c;
+  let target=day;
+  if(!target){
+    let best=null;
+    for(const n of [1,2,3]){const b=bestPos(n,mode(n),c);if(!best||b.score<best.score)best={n,score:b.score}}
+    target=best.n;
+  }
+  const b=insertInto(target,mode(target),c);
+  const other=mode(target)==="d"?"w":"d";insertInto(target,other,c);
+  save();render();
+  const after=b.after?get(b.after).n:"the start";
+  const extra=Math.round(b.cost*1.3/4.5*60);
+  toast("Added to Day "+target+" after "+after+(extra>0?" (adds about "+extra+" min of walking)":"")+"."+(b.addLate?" It makes the day tight: skip something, or move it.":"")+(b.dark?" Heads-up: it lands after dark.":""));
+  setTimeout(()=>document.getElementById("s-"+c.id)?.scrollIntoView({behavior:"smooth",block:"center"}),80);
+}
+/* ---------- render ---------- */
+const days=document.getElementById("days");
+function chip(t){return`<span class="chip${t==="Hidden gem"?" u":""}">${esc(t)}</span>`}
+function stopHTML(r,n,m,i,len){
+  const s=r.s,custom=!!S.custom[s.id],note=r.off?"":noteFor(s,n);
+  const isEdge=s.kind==="air"||(s.kind==="base"&&(i===0||i===len-1));
+  const ctl=isEdge?"":`<div class="ctl"><button data-a="up" data-id="${s.id}" data-n="${n}" aria-label="Move earlier">↑</button><button data-a="down" data-id="${s.id}" data-n="${n}" aria-label="Move later">↓</button><button data-a="skip" data-id="${s.id}">${isOff(s.id)?"Restore":"Skip"}</button>${custom?`<button data-a="del" data-id="${s.id}">Remove</button>`:""}</div>`;
+  const rainOut=m==="w"&&s.out&&!r.off?`<div class="warnt">Outdoor stop: keep it short if it’s raining</div>`:"";
+  const badges=`${S.done[s.id]?`<span class="vtag">Visited</span>`:""}${r.now?`<span class="nowb">${r.now}</span>`:""}`;
+  const ov=`<div class="ov"><span class="otime${r.off?" offt":""}">${r.off?esc(r.cr||"Skipped"):fmt(r.start)+(s.dur>=30?" – "+fmt(r.end):"")}</span>${badges}<b>${r.num?r.num+". ":""}${esc(s.n)}</b></div>`;
+  const ph=s.img?`<div class="ph"><img src="img/${s.img}.jpg" alt="${esc(s.n)}" loading="lazy">${r.num?`<span class="num">${r.num}</span>`:""}${ov}</div>`:(s.kind?"":`<div class="ph nph" aria-hidden="true">${ov}</div>`);
+  const tm=r.off?`<div class="time"><small>${r.cr?esc(r.cr):"skipped"}</small></div>`:`<div class="time">${fmt(r.start)}${r.s.dur>=30?`<small>until ${fmt(r.end)}</small>`:""}</div>`;
+  return`<li id="s-${s.id}">${r.lg?`<div class="leg"><b>${esc(r.lg.t)}</b>${r.spare>=10?`<span class="spare">${r.spare} min spare</span>`:""}</div>`:""}
+  <div class="stop">${tm}<div class="card${s.img?"":" np"}${s.kind?" mini":""}${custom?" custom":""}${r.off?" off":""}${r.late?" late":""}${S.done[s.id]?" visited":""}${r.now?" now":""}">${ph}<div class="body">
+  <h3>${s.kind&&!r.off?`<span class="mtime">${fmt(r.start)}</span>`:""}${!s.img&&r.num?`<span class="n2">${r.num}</span>`:""}${esc(s.n)}${S.done[s.id]?`<span class="vtag">Visited</span>`:""}${r.now?`<span class="nowb">${r.now}</span>`:""}</h3>${s.d?`<p class="desc">${esc(s.d)}</p>`:""}${s.tip?`<p class="tip">${esc(s.tip)}</p>`:""}${note?`<div class="note">${esc(note)}</div>`:""}${r.late?`<div class="warnt">Running ${r.late} min late for the ${esc(s.byWhy||(s.kind?"airport":"sunset"))}. Skip or move something earlier.</div>`:""}${rainOut}${s.tags&&s.tags.length?`<div class="chips">${s.tags.map(chip).join("")}</div>`:""}<div class="acts">${gmA(s,s.kind==="base"?"Directions to the hostel":s.kind==="air"?"Directions to the airport":"")}${s.kind?"":`<button class="vbtn${S.done[s.id]?" on":""}" data-visit="${s.id}" aria-pressed="${!!S.done[s.id]}">${S.done[s.id]?"Visited ✓":"Mark visited"}</button>`}<button class="more" data-more="1" aria-expanded="false">More</button></div>${ctl}</div></div></div></li>`;
+}
+let TAB=null;try{TAB=localStorage.getItem("lisbon3-tab")}catch(e){}
+function tripDay(){if(!S.arr)return 0;const a=new Date(S.arr+"T00:00:00"),t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-a)/864e5)+1;return d>=1&&d<=3?d:0}
+function curTab(){const t=TAB&&/^[123]$/.test(TAB)?+TAB:0;return t||tripDay()||1}
+function markNow(n,rows){if(tripDay()!==n)return;const d=new Date(),nm=d.getHours()*60+d.getMinutes();const r=rows.find(r=>!r.off&&r.end>=nm&&!r.s.kind);if(r)r.now=r.start<=nm?"Now":"Next up"}
+function setTab(t){TAB=String(t);try{localStorage.setItem("lisbon3-tab",TAB)}catch(e){}
+  if(t==="roam"){S.view="list";save();setView();window.scrollTo(0,document.getElementById("explore").offsetTop-8);paintBar();return}
+  if(t==="list"){if(S.view==="list"){S.view="plan";save();setView()}document.getElementById("mylist").scrollIntoView();paintBar();return}
+  S.view="plan";save();document.querySelectorAll(".day").forEach(x=>x.classList.toggle("act",x.id==="day-"+t));setView();
+  const el=document.getElementById("day-"+t);window.scrollTo(0,el.offsetTop-8);paintBar()}
+function paintBar(){const v=S.view==="list"?"roam":(TAB==="list"?"list":String(curTab()));document.querySelectorAll(".bbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===v))}
+function render(){
+  document.getElementById("arr").value=S.arr||"";
+  days.innerHTML=[1,2,3].map(n=>{
+    const D=DAYS[n],m=mode(n),sc=schedule(n,m),dd=dayDate(n);markNow(n,sc.rows);
+    const al=[];
+    if(dd&&n===2&&dd.getDay()===1)al.push(["","Day 2 is a Monday, so Jerónimos is closed. It’s been skipped automatically; see the church from outside, or swap in MAC/CCB using the rain plan."]);
+    if(dd&&n===3&&![2,6].includes(dd.getDay()))al.push(["i","Feira da Ladra isn’t on your Day 3 ("+DOW[dd.getDay()]+"). It’s greyed out; check the flea markets section for other options."]);
+    if(dd&&n===2&&m==="d"&&dd.getDay()===2)al.push(["i","Ponto Final is closed on Tuesdays. It’s greyed out; tap Restore on Time Out Market for dinner instead."]);
+    if(dd&&n===2&&m==="s"&&[0,6].includes(dd.getDay()))al.push(["i","Sintra is at its busiest at weekends. Book the first Pena slot and catch the 08:00 train."]);
+    if(dd&&n===1&&[24,25,31].includes(dd.getDate())&&dd.getMonth()===11)al.push(["","São Jorge Castle is closed (or closes at 13:00 on 31 Dec) today. Swap the start for the Arch rooftop and Rua Augusta."]);
+    if(dd&&dd.getMonth()===11&&dd.getDate()===25)al.push(["","Christmas Day: many places close or open late. Check each stop."]);
+    const late=sc.rows.filter(r=>r.late);if(late.length)al.push(["","This day is too full: "+late.map(r=>r.s.n).join(", ")+" runs late. Skip a stop or move one earlier."]);
+    const ids=seqOf(n,m);
+    return`<section class="band day${m==="w"?" rainy":""}${n===curTab()?" act":""}" id="day-${n}"><div class="wrap">
+    <div class="dayhead"><span class="tag-day">Day ${n}${dd?" · "+DOW[dd.getDay()]+" "+dd.getDate()+" "+dd.toLocaleString("en",{month:"short"}):""}</span><h2>${esc(m==="w"?D.title.split(":")[0]+": rain plan":m==="s"?D.ts:D.title)}</h2></div>
+    <p class="daysub">${esc(m==="w"?D.ws:m==="s"?D.ss:D.sub)}</p>
+    <div class="toolbar"><div class="toggle" role="group" aria-label="Plan for Day ${n}">${(D.modes||[["d","Dry plan"],["w","Rain plan"]]).map((x,i)=>`<button data-rain="${n}" data-v="${i}" aria-pressed="${m===x[0]}">${x[1]}</button>`).join("")}</div>
+    <span class="meta">Walking ≈ ${sc.walkKm.toFixed(1)} km${D.roam?" · roam ends by 12:15":" · ends around "+fmt(sc.end)}</span></div>
+    ${al.length?`<div class="alerts">${al.map(a=>`<div class="alert ${a[0]}">${esc(a[1])}</div>`).join("")}</div>`:""}
+    <div class="dgrid"><ol class="stops">${sc.rows.map((r,i)=>stopHTML(r,n,m,i,ids.length)).join("")}</ol>
+    <div class="mapbox"><details class="mapd" ${matchMedia("(min-width:761px)").matches?"open":""}><summary>Route map</summary><div class="fig" data-map="${n}"><svg role="img" aria-label="Route map for Day ${n}"></svg></div><div class="legend"><span>H = hostel</span><span>solid line = walk</span><span>dashed = tram, ferry or taxi</span></div></details></div></div>
+    </div></section>`}).join("");
+  document.querySelectorAll("[data-map]").forEach(f=>{const svg=f.querySelector("svg");const n=+f.dataset.map;const draw=()=>drawMap(svg,n);draw();if(!f._ro){f._ro=new ResizeObserver(draw);f._ro.observe(f)}});
+  renderMarkets();paintBar();
+}
+function drawMap(svg,n){
+  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;
+  const rows=schedule(n,mode(n)).rows.filter(r=>!r.off&&r.s.kind!=="air");
+  if(!rows.length){svg.innerHTML="";return}
+  const lat0=38.71*Math.PI/180,pts=rows.map(r=>({x:r.s.lng*Math.cos(lat0),y:-r.s.lat,r}));
+  let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y));
+  const pad=26,sx=(W-2*pad)/Math.max(x1-x0,.002),sy=(Hh-2*pad)/Math.max(y1-y0,.002),k=Math.min(sx,sy);
+  const ox=(W-(x1-x0)*k)/2,oy=(Hh-(y1-y0)*k)/2;
+  const P2=p=>[ox+(p.x-x0)*k,oy+(p.y-y0)*k];
+  const css=getComputedStyle(document.documentElement);
+  let g="";
+  for(let i=1;i<pts.length;i++){const[a,b]=[P2(pts[i-1]),P2(pts[i])],lg=pts[i].r.lg;g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d4fa3" stroke-opacity=".75" stroke-width="3" ${lg&&!lg.walk?'stroke-dasharray="6 6"':""} stroke-linecap="round"/>`}
+  const seen={};
+  pts.forEach(p=>{const[x,y]=P2(p),key=Math.round(x/8)+"_"+Math.round(y/8);if(p.r.s.kind==="base"){if(seen.H)return;seen.H=1;g+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="4" fill="#f6c21c" stroke="#0f1b33" stroke-width="1.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a" font-family="Inter,sans-serif">H</text>`;return}
+    const off=seen[key]?(seen[key]++)*14:(seen[key]=1,0);
+    const cust=!!S.custom[p.r.s.id];
+    g+=`<circle cx="${x+off}" cy="${y-off}" r="11" fill="${cust?"#f6c21c":"#1d4fa3"}" stroke="#fff" stroke-width="2"/><text x="${x+off}" y="${y-off+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${cust?"#1a1a1a":"#fff"}" font-family="Inter,sans-serif">${p.r.num}</text>`});
+  svg.innerHTML=g;
+}
+function where(id){for(const n of [1,2,3])for(const m of ["d","w"])if(seqOf(n,m).includes(id))return n;return 0}
+function renderPW(){document.getElementById("pw").innerHTML=PW.map(p=>{const n=where("pw_"+p.k);return`<div class="${n?"hit":""}"><b>${esc(p.n)}</b><span>${esc(p.z)} · best: ${esc(p.best)}</span><span>${esc(p.d)}</span><div class="ctl">${n?`<em>In your plan · Day ${n}</em>`:`<button data-pw="${p.k}">Add to plan</button>`}</div>${gmA({n:p.n,lat:p.lat,lng:p.lng})}</div>`}).join("")}
+function findIn(id){
+  const out=[];
+  for(const n of [1,2,3]){const cur=mode(n);for(const m of Object.keys(DAYS[n]).filter(k=>["d","w","s"].includes(k))){
+    if(!seqOf(n,m).includes(id))continue;
+    const sc=schedule(n,m),r=sc.rows.find(r=>r.s.id===id||r.s.id===id+"w"||r.s.id===id+"s");
+    out.push({n,m,cur:m===cur,r})}}
+  return out;
+}
+const MN={d:"",w:" (rain plan)",s:" (Sintra option)"};
+function renderList(){
+  let inPlan=0;
+  document.getElementById("ylist").innerHTML=LIST.map(([name,ref,extra])=>{
+    let cls="no",st="",btn="";
+    if(ref==="?"){st="I couldn’t pin down which place this is. Add it with its Google Maps coordinates and it’ll slot in.";btn=`<button data-fill="${esc(name)}">Add</button>`}
+    else if(ref.startsWith("x:")||ref.startsWith("pw:")){
+      const k=ref.split(":")[1],id=(ref[0]==="x"?"x_":"pw_")+k,w=where(id);
+      if(w){cls="ok";st="In your plan · Day "+w;inPlan++}
+      else{const e=ref[0]==="x"?EXTRA[k]:PW.find(p=>p.k===k);st=ref[0]==="x"?"Not in the plan yet: it’s off your routes. Tap to slot it in where it fits best.":"In the Photo spots list. Tap to add it.";btn=`<button data-xadd="${ref}">Add</button>`}
+    } else {
+      const f=findIn(ref).filter(x=>x.r);const live=f.find(x=>x.cur&&!x.r.off);
+      if(live){cls="ok";inPlan++;st="Day "+live.n+(live.r.start!==undefined?" · "+fmt(live.r.start):"")+MN[live.m]}
+      else if(f.find(x=>x.cur&&x.r.off)){const x=f.find(x=>x.cur&&x.r.off);cls="alt";st="Day "+x.n+": "+(x.r.cr?x.r.cr.toLowerCase():"skipped, tap Restore on the day");}
+      else if(f.length){cls="alt";const x=f[0];st="Day "+x.n+MN[x.m]+". Switch Day "+x.n+" to see it."}
+      else st="Not in the plan.";
+    }
+    if(extra)st+=" · "+extra;
+    let g="";if(ref!=="?"){const k=ref.includes(":")?ref.split(":")[1]:ref;const src=ref.startsWith("x:")?EXTRA[k]:ref.startsWith("pw:")?PW.find(p=>p.k===k):get(ref);if(src)g=gmA({id:ref.includes(":")?"":ref,n:src.n,lat:src.lat,lng:src.lng})}
+    return`<li class="${cls}"><i class="dot"></i><div><b>${esc(name)}</b><span>${esc(st)}</span>${g}</div>${btn}</li>`}).join("");
+  document.getElementById("lsum").textContent=inPlan+" of "+LIST.length+" places are in your current plan. Yellow = in another mode or not open on your dates, red = not added yet.";
+}
+const CATS=[["all","All"],["views","Views"],["photo","Photo spots"],["sights","Sights & culture"],["food","Food & cafés"],["shops","Markets & shops"],["indoor","Indoor (rain)"]];
+function catsOf(x){const t=x.tags||[],c=[];
+  if(t.some(v=>/Viewpoint|Sunset|Big statue/.test(v)))c.push("views");
+  if(t.some(v=>/Street photo|Alleys|Hidden gem/.test(v)))c.push("photo");
+  if(t.some(v=>/Attraction|Art|Music|Library|Famous tram|Christmas/.test(v)))c.push("sights");
+  if(t.some(v=>/Food|Café/.test(v)))c.push("food");
+  if(t.some(v=>/Flea market|Shopping|Christmas market/.test(v)))c.push("shops");
+  if(x.out===false)c.push("indoor");return c}
+function allPlaces(){
+  const m=new Map();
+  for(const x of Object.values(S0)){if(x.kind||/w$|s$/.test(x.id)&&S0[x.id.slice(0,-1)])continue;m.set(x.id,x)}
+  for(const p of PW)m.set("pw_"+p.k,{id:"pw_"+p.k,n:p.n,lat:p.lat,lng:p.lng,out:true,d:p.d,tip:"Best light: "+p.best+".",tags:["Street photo","Alleys"]});
+  for(const[k,x]of Object.entries(EXTRA))m.set("x_"+k,{id:"x_"+k,...x});
+  for(const c of Object.values(S.custom))m.set(c.id,c);
+  return[...m.values()];
+}
+function renderExplore(){
+  const nz=document.getElementById("near");
+  if(!nz.options.length)nz.innerHTML=`<option value="hostel">the hostel (Baixa)</option>`+ZONES.map(z=>`<option value="${z[0]}">${esc(z[1])}</option>`).join("");
+  nz.value=S.near||"hostel";document.getElementById("hideDone").checked=!!S.hideDone;
+  document.getElementById("cats").innerHTML=CATS.map(c=>`<button data-cat="${c[0]}" aria-pressed="${(S.cat||"all")===c[0]}">${c[1]}</button>`).join("");
+  const z=ZONES.find(z=>z[0]===S.near),o=z?{lat:z[2],lng:z[3]}:H;
+  const list=allPlaces().filter(x=>(S.cat==="all"||!S.cat||catsOf(x).includes(S.cat))&&!(S.hideDone&&S.done[x.id]))
+    .map(x=>({x,km:hav(o,x)*1.3})).sort((a,b)=>a.km-b.km);
+  vc();document.getElementById("exlist").innerHTML=list.map(({x,km})=>{
+    const w=Math.round(km/4.5*60),dist=km<2.5?"≈ "+Math.max(1,w)+" min walk":km.toFixed(km<10?1:0)+" km · tram, metro or taxi";
+    const days=x.days?" · open "+x.days.map(d=>DOW[d].slice(0,3)).join(", "):"";
+    return`<li class="${S.done[x.id]?"done":""}">${x.img?`<img class="exi" src="img/${x.img}.jpg" alt="" loading="lazy">`:""}<input type="checkbox" class="tick" data-done="${esc(x.id)}" ${S.done[x.id]?"checked":""} aria-label="Been to ${esc(x.n)}"><div><span class="dist">${dist}${days}</span><b>${esc(x.n)}</b><span>${esc(x.d||"")}</span>${x.tip?`<span>${esc(x.tip)}</span>`:""}${gmA(x)}</div></li>`}).join("")||`<li><div><b>Nothing here</b><span>Try another filter.</span></div></li>`;
+}
+function vc(){const all=allPlaces(),n=all.filter(x=>S.done[x.id]).length;const el=document.getElementById("vcount");if(el)el.textContent=n+" of "+all.length+" visited."}
+function setView(){vc();const r=S.view==="list";document.body.classList.toggle("roam",r);document.getElementById("explore").hidden=!r;
+  document.getElementById("vPlan").setAttribute("aria-pressed",!r);document.getElementById("vList").setAttribute("aria-pressed",r);if(r)renderExplore()}
+function renderMarkets(){renderPW();renderList();setView();
+  const ds=[1,2,3].map(dayDate);
+  document.getElementById("mkintro").textContent=ds[0]?"Highlighted markets fall on your trip days.":"Set your arrival date above to see which markets fall on your days.";
+  document.getElementById("mk").innerHTML=MARKETS.map(mk=>{
+    const hits=ds.map((d,i)=>d&&((mk.dows&&mk.dows.includes(d.getDay()))||(mk.first&&[0,6].includes(d.getDay())&&d.getDate()<=7))?"Day "+(i+1):null).filter(Boolean);
+    return`<div class="${hits.length?"hit":""}"><b>${esc(mk.n)}</b><span>${esc(mk.w)}</span><span>${esc(mk.where)}</span>${hits.length?`<em>On your ${hits.join(" and ")}</em>`:""}<br>${gmA({n:mk.q||mk.n})}</div>`}).join("");
+}
+/* ---------- events ---------- */
+let cfCb=null;const cf=document.getElementById("confirm");
+function askUnmark(id,after){const x=get(id)||allPlaces().find(p=>p.id===id);document.getElementById("cfp").textContent="“"+(x?x.n:id)+"” will go back to not visited.";cfCb=()=>{delete S.done[id];save();after()};cf.classList.add("on");document.getElementById("cfNo").focus()}
+document.getElementById("cfYes").onclick=()=>{cf.classList.remove("on");if(cfCb)cfCb();cfCb=null};
+document.getElementById("cfNo").onclick=()=>{cf.classList.remove("on");cfCb=null};
+cf.addEventListener("click",e=>{if(e.target===cf){cf.classList.remove("on");cfCb=null}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cf.classList.contains("on")){cf.classList.remove("on");cfCb=null}});
+function toggleVisit(id,after){if(S.done[id])askUnmark(id,after);else{S.done[id]=true;save();after()}}
+document.querySelector(".bbar").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.tab)});
+document.getElementById("fabAdd").onclick=()=>document.getElementById("openAdd").click();
+days.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.more){const c=b.closest(".card"),o=c.classList.toggle("open");b.textContent=o?"Less":"More";b.setAttribute("aria-expanded",o);return}
+  if(b.dataset.visit){toggleVisit(b.dataset.visit,()=>{render();document.querySelector(`[data-visit="${b.dataset.visit}"]`)?.focus()});return}
+  if(b.dataset.rain){prevS=clone(S);S.rain[b.dataset.rain]=+b.dataset.v;save();render();return}
+  const id=b.dataset.id,a=b.dataset.a;if(!a)return;prevS=clone(S);
+  if(a==="skip"){S.skip[id]=!isOff(id)}
+  if(a==="del"){delete S.custom[id];for(const k in S.seq)S.seq[k]=S.seq[k].filter(x=>x!==id);delete S.skip[id]}
+  if(a==="up"||a==="down"){const n=+b.dataset.n,m=mode(n),ids=[...seqOf(n,m)],i=ids.indexOf(id),j=a==="up"?i-1:i+1;
+    const fixed=x=>{const s=get(ids[x]);return !s||s.kind==="air"||(s.kind==="base"&&(x===0||x===ids.length-1))};
+    if(j<0||j>=ids.length||fixed(j))return;[ids[i],ids[j]]=[ids[j],ids[i]];S.seq[n+m]=ids}
+  save();render();document.getElementById("s-"+id)?.querySelector("button[data-a='"+a+"']")?.focus();
+});
+document.getElementById("arr").addEventListener("change",e=>{prevS=clone(S);S.arr=e.target.value;save();render()});
+const adder=document.getElementById("adder"),fz=document.getElementById("fz");
+fz.innerHTML=ZONES.map(z=>`<option value="${z[0]}">${esc(z[1])}</option>`).join("");
+document.getElementById("openAdd").onclick=()=>{adder.classList.add("on");document.getElementById("fn").focus()};
+const closeAdd=()=>{adder.classList.remove("on");document.getElementById("openAdd").focus()};
+document.getElementById("cancelAdd").onclick=closeAdd;
+adder.addEventListener("click",e=>{if(e.target===adder)closeAdd()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&adder.classList.contains("on"))closeAdd()});
+document.getElementById("addf").addEventListener("submit",e=>{
+  e.preventDefault();const name=document.getElementById("fn").value.trim();if(!name)return;
+  const z=ZONES.find(z=>z[0]===fz.value)||ZONES[0];let lat=z[2]+(Math.random()-.5)*.002,lng=z[3]+(Math.random()-.5)*.002,exact=false;
+  const mc=document.getElementById("fc").value.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if(mc){const a=+mc[1],b=+mc[2];if(a>38.5&&a<38.9&&b>-9.5&&b<-8.9){lat=a;lng=b;exact=true}}
+  const note=document.getElementById("fo").value.trim();
+  const c={id:"c"+Date.now().toString(36),n:name,lat,lng,exact,dur:+document.getElementById("fd").value,out:document.getElementById("fi").value==="out",d:note||("Added by you · "+z[1]),tags:["Your find"]};
+  closeAdd();e.target.reset();addPlace(c,+document.getElementById("fy").value);
+});
+document.getElementById("vPlan").onclick=()=>{S.view="plan";save();setView();paintBar();window.scrollTo(0,document.querySelector("nav").offsetTop)};
+document.getElementById("vList").onclick=()=>{S.view="list";save();setView();paintBar();document.getElementById("explore").scrollIntoView()};
+document.getElementById("near").onchange=e=>{S.near=e.target.value;save();renderExplore()};
+document.getElementById("hideDone").onchange=e=>{S.hideDone=e.target.checked;save();renderExplore()};
+document.getElementById("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.cat=b.dataset.cat;save();renderExplore()};
+document.getElementById("exlist").addEventListener("change",e=>{const t=e.target.closest("[data-done]");if(!t)return;const id=t.dataset.done;if(!t.checked){t.checked=true;askUnmark(id,()=>{renderExplore();render()})}else{S.done[id]=true;save();renderExplore()}});
+document.getElementById("ylist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.fill){adder.classList.add("on");document.getElementById("fn").value=b.dataset.fill;document.getElementById("fc").focus();return}
+  const[t,k]=b.dataset.xadd.split(":");
+  if(t==="x"){const x=EXTRA[k];delete S.custom["x_"+k];addPlace({id:"x_"+k,...x},0)}
+  else{const p=PW.find(q=>q.k===k);delete S.custom["pw_"+k];addPlace({id:"pw_"+p.k,n:p.n,lat:p.lat,lng:p.lng,dur:p.dur,out:true,daylight:true,d:p.d,tip:"Best light: "+p.best+".",tags:["Street photo","Alleys"]},0)}
+});
+document.getElementById("pw").addEventListener("click",e=>{const b=e.target.closest("button[data-pw]");if(!b)return;const p=PW.find(x=>x.k===b.dataset.pw);if(!p)return;
+  delete S.custom["pw_"+p.k];addPlace({id:"pw_"+p.k,n:p.n,lat:p.lat,lng:p.lng,dur:p.dur,out:true,daylight:true,d:p.d,tip:"Best light: "+p.best+".",tags:["Street photo","Alleys"]},0)});
+let tt;const toastEl=document.getElementById("toast");
+function toast(msg){document.getElementById("tmsg").textContent=msg;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),7000)}
+document.getElementById("undo").onclick=()=>{if(prevS){S=prevS;prevS=null;save();render()}toastEl.classList.remove("on")};
+let armed=false;document.getElementById("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again to reset everything";setTimeout(()=>{armed=false;e.target.textContent="Reset to the original plan"},4000);return}
+  prevS=clone(S);S=merge({arr:S.arr});save();render();armed=false;e.target.textContent="Reset to the original plan";toast("Plan reset. Your arrival date is kept.")};
+document.getElementById("credits").textContent=Object.entries(CREDITS).map(([k,v])=>k+": "+v).join(" · ");
+/* ---------- persistence + sync ---------- */
+let ref=null,st=null;
+const setSync=t=>document.getElementById("sync").textContent=t;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref){clearTimeout(st);st=setTimeout(()=>{lastSent=JSON.stringify(S);ref.set({state:lastSent,at:Date.now()}).then(()=>setSync("Synced: changes show on every phone with this page")).catch(()=>setSync("Saved on this device (you can view but not edit the shared plan)"))},600)}
+}
+render();
+setInterval(()=>{if(tripDay()&&S.view!=="list")render()},60000);
+(async()=>{
+  let db=null;try{if(window.claude&&claude.use)db=await claude.use("db")}catch(e){}
+  if(!db){setSync("Saved on this device");return}
+  ref=db.doc("trip/plan");
+  const timer=setTimeout(()=>setSync("Saved on this device (sync is slow to connect)"),10000);
+  ref.onSnapshot(snap=>{clearTimeout(timer);setSync("Synced: changes show on every phone with this page");
+    if(snap.exists){const d=snap.data();if(d&&d.state&&d.state!==lastSent&&d.state!==JSON.stringify(S)){try{S=merge(JSON.parse(d.state));try{localStorage.setItem(KEY,d.state)}catch(e){}render()}catch(e){}}}
+  },()=>{clearTimeout(timer);setSync("Saved on this device")});
+})();
+}
+</script>
+</body>
+</html>
